@@ -1,6 +1,17 @@
 # Changelog
 
-<!-- changelog-last-commit: c2cbb0c2acfe8fd10a22aa8f81e1ff76a98af2ec -->
+<!-- changelog-last-commit: c0e6258eb7bf0e420631142f154104701b2434a0 -->
+
+## 2026-12-08
+
+- 发布 skill
+    - 「fedx-next-admin-project-context」 v0.0.0；
+    - 「oss-broadnet-cq-context」 v0.0.0；
+- 新增 skill
+    - 「fedx-next-admin-project-context」；
+    - 「oss-broadnet-cq-context」；
+- 变更文件
+    - skills/.beehive-skills-manager-db/projects/list.json；
 
 ## 2026-11-24
 
