@@ -49,6 +49,12 @@
       "addedAt": "2026-09-04T11:05:54.402Z"
     },
     {
+      "id": "b549cbf24efc",
+      "projectDir": "E:\\oss-fe-git\\fedx\\fedx-next-admin",
+      "label": "fedx-next-admin",
+      "addedAt": "2026-12-08T04:44:29.153Z"
+    },
+    {
       "id": "b7e044ad8c68",
       "projectDir": "E:\\oss-fe-git\\frame\\oss-gis",
       "label": "fedx-gis",
@@ -59,6 +65,12 @@
       "projectDir": "E:\\oss-fe-git\\phoenix\\oss-metahuman-demonstrate-project",
       "label": "数字人demo项目",
       "addedAt": "2026-08-26T03:50:13.016Z"
+    },
+    {
+      "id": "de42e073c9e7",
+      "projectDir": "E:\\oss-fe-git\\fedx\\fedx-next-admin\\apps\\oss-broadnet-cq",
+      "label": "重庆广电",
+      "addedAt": "2026-12-08T04:42:58.754Z"
     },
     {
       "id": "e1a230a3e325",

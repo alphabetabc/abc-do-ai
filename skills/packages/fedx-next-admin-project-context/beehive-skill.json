@@ -1,0 +1,16 @@
+{
+  "contentHash": "e1886cd7e030d41ef3972a774b4822bde75a948e9a642ecde7b2bfa6ce2491b5",
+  "files": [
+    "./design/",
+    "./env/",
+    "./plans/",
+    "./pm/",
+    "./references/",
+    "./scripts/"
+  ],
+  "id": "fedx-next-admin-project-context",
+  "targets": [
+    "trae"
+  ],
+  "version": "0.0.0"
+}

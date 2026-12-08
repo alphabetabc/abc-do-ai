@@ -1,0 +1,16 @@
+{
+  "contentHash": "1bc585152571973b8b34172935ea62daea913a06954c38bf405760a0e1c32d5a",
+  "files": [
+    "./design/",
+    "./env/",
+    "./plans/",
+    "./pm/",
+    "./references/",
+    "./scripts/"
+  ],
+  "id": "oss-broadnet-cq-context",
+  "targets": [
+    "trae"
+  ],
+  "version": "0.0.0"
+}
