@@ -1,6 +1,15 @@
 # Changelog
 
-<!-- changelog-last-commit: c0e6258eb7bf0e420631142f154104701b2434a0 -->
+<!-- changelog-last-commit: f4d9e6dc5bc40a24ec0666bb90067c2a30a5a554 -->
+
+## 2026-12-09
+
+- 发布 skill
+    - 「fedx-vis-ai-view-project-context」 v0.0.0；
+- 更新 skill
+    - 「fedx-vis-ai-view-project-context」（配置、其他）；项目治理骨架：加载 env/AGENTS.md、design/ 意图层与 plans/ 计划层。触发：项目治理 / 加载...；
+- 变更文件
+    - skills/.beehive-skills-manager-db/projects/list.json；
 
 ## 2026-12-08
 
