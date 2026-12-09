@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>v2 AI 入口层架构图 · Pi SDK + chat-demo（决策 2 定稿）</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #111827;
+    --panel-2: #0f172a;
+    --line: #2b3a55;
+    --text: #dbe4f3;
+    --muted: #8298b8;
+    --cyan: #4dc9ff;
+    --blue: #2f7bff;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    padding: 32px 24px 48px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 700; letter-spacing: .5px; }
+  h1 .tag { font-size: 12px; font-weight: 500; color: var(--cyan); border: 1px solid rgba(77,201,255,.4); border-radius: 999px; padding: 2px 10px; margin-left: 10px; vertical-align: 2px; }
+  .meta { color: var(--muted); font-size: 12px; margin: 8px 0 28px; }
+  .meta b { color: var(--text); font-weight: 600; }
+
+  /* ---------- 分层图 ---------- */
+  .diagram { display: flex; flex-direction: column; gap: 0; }
+
+  .layer {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    padding: 14px 18px;
+    position: relative;
+  }
+  .layer + .arrow { margin-top: 0; }
+  .layer-title { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .layer-title .name { font-size: 15px; font-weight: 700; }
+  .layer-title .duty { font-size: 12px; color: var(--muted); }
+  .layer-title .no { font-size: 11px; color: var(--bg); background: var(--cyan); border-radius: 4px; padding: 1px 7px; font-weight: 700; }
+
+  .boxes { display: flex; gap: 12px; flex-wrap: wrap; }
+  .box {
+    flex: 1 1 240px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+  .box .b-name { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .box .b-sub { color: var(--muted); font-size: 11.5px; }
+  .box ul { margin: 6px 0 0 16px; color: var(--muted); font-size: 11.5px; }
+  .box li { margin: 2px 0; }
+  .hl-cyan   { border-color: rgba(77,201,255,.55); }
+  .hl-purple { border-color: rgba(167,139,250,.55); }
+  .hl-green  { border-color: rgba(52,211,153,.55); }
+  .hl-amber  { border-color: rgba(251,191,36,.55); }
+  .hl-red    { border-color: rgba(248,113,113,.55); }
+
+  .flow { display: flex; justify-content: center; gap: 28px; padding: 4px 0; }
+  .pipe {
+    display: flex; flex-direction: column; align-items: center;
+    color: var(--muted); font-size: 11px; min-width: 190px;
+  }
+  .pipe .lbl { color: var(--text); }
+  .pipe .lbl b { color: var(--cyan); font-weight: 700; }
+  .pipe .stem { width: 2px; height: 26px; background: var(--line); position: relative; margin-top: 4px; }
+  .pipe.down .stem::after {
+    content: ""; position: absolute; bottom: -1px; left: -4px;
+    border: 5px solid transparent; border-top: 7px solid var(--cyan);
+  }
+  .pipe.up .stem::after {
+    content: ""; position: absolute; top: -1px; left: -4px;
+    border: 5px solid transparent; border-bottom: 7px solid var(--green);
+  }
+
+  /* Pi 内部循环（BFF 层放大镜） */
+  .inner {
+    margin-top: 10px;
+    border: 1px dashed rgba(167,139,250,.5);
+    border-radius: 8px;
+    padding: 10px 14px;
+    background: rgba(167,139,250,.06);
+  }
+  .inner .ttl { font-size: 12px; color: var(--purple); font-weight: 700; margin-bottom: 8px; }
+  .loop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+  .loop .node {
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 4px 12px; background: var(--panel-2); white-space: nowrap;
+  }
+  .loop .node.model { border-color: rgba(251,191,36,.6); }
+  .loop .node.tool  { border-color: rgba(52,211,153,.6); }
+  .loop .ar { color: var(--muted); }
+
+  /* 外部通道（右侧挂件） */
+  .side {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .side .card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    padding: 12px 14px;
+    font-size: 12.5px;
+  }
+  .side .card h3 { font-size: 13px; margin-bottom: 6px; }
+  .side .card p { color: var(--muted); font-size: 12px; }
+  .side code {
+    background: rgba(77,201,255,.08); color: var(--cyan);
+    border-radius: 4px; padding: 1px 5px; font-size: 11.5px;
+  }
+
+  /* ---------- 职责表 ---------- */
+  table { width: 100%; border-collapse: collapse; margin-top: 28px; font-size: 12.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; }
+  th { background: var(--panel-2); color: var(--cyan); font-weight: 700; }
+  td .no { color: var(--muted); }
+
+  .legend { margin-top: 18px; display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .legend span::before {
+    content: ""; display: inline-block; width: 10px; height: 10px;
+    border-radius: 3px; margin-right: 6px; vertical-align: -1px;
+  }
+  .legend .l-cyan::before   { background: var(--cyan); }
+  .legend .l-purple::before { background: var(--purple); }
+  .legend .l-green::before  { background: var(--green); }
+  .legend .l-amber::before  { background: var(--amber); }
+
+  .foot { margin-top: 26px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .foot b { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>v2 AI 入口层架构图<span class="tag">决策 2 定稿 · 2026-12-09</span></h1>
+  <div class="meta">
+    分层职责：<b>Pi 管推理编排 · chat-panel 管呈现 · mcp-server 管事实</b>
+    ｜ 上游：task-2026-12-09-051（决策 2） ｜ 废弃：Hermes（Ekko Studio）绑定 ｜ B 计划：DSH 整体切换
+  </div>
+
+  <div class="diagram">
+    <!-- L1 呈现层 -->
+    <div class="layer">
+      <div class="layer-title">
+        <span class="no">L1</span>
+        <span class="name">呈现层 · builder 工作区页（:5173）</span>
+        <span class="duty">只管呈现，不懂业务</span>
+      </div>
+      <div class="boxes">
+        <div class="box hl-cyan">
+          <div class="b-name">ChatPanel（左）</div>
+          <div class="b-sub">apps/chat-panel · chat-demo fork（MIT）</div>
+          <ul>
+            <li>多会话 / 流式输出 / Markdown 渲染（chat-demo 现成能力）</li>
+            <li>新增：tool 调用状态展示（tool 名 / 成功 / 结构化错误）</li>
+            <li>协议层改造：DeepSeek API → BFF <code style="color:var(--cyan)">/api/chat</code></li>
+          </ul>
+        </div>
+        <div class="box hl-cyan">
+          <div class="b-name">大屏 live-screen（右）</div>
+          <div class="b-sub">screen-renderer IIFE（既有，不动）</div>
+          <ul>
+            <li>加载 workspace 场景包 schema + registry</li>
+            <li>订阅 mcp-server <code style="color:var(--cyan)">/events</code> 热刷新</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="pipe down"><span class="lbl"><b>①</b> 用户消息 · <b>②</b> /api/chat（SSE，Pi 事件流转发）</span><span class="stem"></span></div>
+      <div class="pipe up"><span class="lbl"><b>⑤</b> schema-updated SSE → 整屏热刷新</span><span class="stem"></span></div>
+    </div>
+
+    <!-- L2 编排层 -->
+    <div class="layer hl-purple">
+      <div class="layer-title">
+        <span class="no">L2</span>
+        <span class="name">编排层 · BFF（builder/server，进程内嵌 Pi SDK）</span>
+        <span class="duty">推理循环 + 能力注入，不写业务事实</span>
+      </div>
+      <div class="boxes">
+        <div class="box hl-purple">
+          <div class="b-name">Pi SDK 会话（场景 1:N，一个激活）</div>
+          <div class="b-sub">agent harness · 会话文件持久化 ↔ scene_sessions（「1 schema + N 会话」）</div>
+          <ul>
+            <li>内置工具（bash/read/edit…）裁剪，仅留 MCP tool（F1 spike验证项）</li>
+            <li>会话目录落 .scene-workspace，重进恢复</li>
+          </ul>
+        </div>
+        <div class="box">
+          <div class="b-name">能力注入（三样）</div>
+          <ul>
+            <li><b>模型</b>：GLM-4.7-Flash（智谱 OpenAI 兼容端点，免费档）</li>
+            <li><b>工具</b>：mcp-server 7 个 tool（经 MCP）</li>
+            <li><b>引导词</b>：system prompt + 场景上下文（049）</li>
+          </ul>
+        </div>
+        <div class="box">
+          <div class="b-name">拆除（F3）</div>
+          <ul>
+            <li>/api/hermes/* 透传代理</li>
+            <li>createHermesSession / HERMES_* env</li>
+            <li>WorkspacePage Hermes iframe</li>
+          </ul>
+        </div>
+      </div>
+      <div class="inner">
+        <div class="ttl">Pi 推理循环（进程内）</div>
+        <div class="loop">
+          <span class="node">用户消息</span><span class="ar">→</span>
+          <span class="node model">GLM-4.7-Flash（智谱云 API）</span><span class="ar">→</span>
+          <span class="node">tool_calls 决策</span><span class="ar">→</span>
+          <span class="node tool">执行 MCP tool</span><span class="ar">→</span>
+          <span class="node">结果回填 → 继续推理</span><span class="ar">→</span>
+          <span class="node">最终回答 / 事件流</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="pipe down"><span class="lbl"><b>③</b> 模型推理（HTTPS · open.bigmodel.cn）　<b>④</b> MCP tool 调用（streamable HTTP · :8787/mcp?sceneId=）</span><span class="stem"></span></div>
+    </div>
+
+    <!-- L3 事实层 -->
+    <div class="layer hl-green">
+      <div class="layer-title">
+        <span class="no">L3</span>
+        <span class="name">事实层 · mcp-server（:8787，零改动）</span>
+        <span class="duty">校验 + 落盘 + 广播，唯一写者，不做编排</span>
+      </div>
+      <div class="boxes">
+        <div class="box hl-green">
+          <div class="b-name">MCP Tools（7）</div>
+          <div class="b-sub">list_materials · get_material_detail · get_current_screen</div>
+          <div class="b-sub">assemble_screen · upsert_component · list_assets · get_asset</div>
+        </div>
+        <div class="box hl-green">
+          <div class="b-name">写入事务管线</div>
+          <div class="b-sub">锁 → 校验（type∈物料池 / 坐标越界）→ 原子落盘 schema + registry → DB version → SSE 广播</div>
+        </div>
+        <div class="box">
+          <div class="b-name">外部 MCP consumer（保留通道）</div>
+          <div class="b-sub">Pi CLI / DSH / 第三方客户端 → 同一 <code style="color:var(--cyan)">/mcp?sceneId=</code> 端点</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="pipe down"><span class="lbl">读写</span><span class="stem"></span></div>
+    </div>
+
+    <!-- L4 数据层 -->
+    <div class="layer">
+      <div class="layer-title">
+        <span class="no">L4</span>
+        <span class="name">数据层 · .scene-workspace（文件为权威，DB 为索引）</span>
+        <span class="duty">既有，不动</span>
+      </div>
+      <div class="boxes">
+        <div class="box"><div class="b-name">materials/ 物料池</div><div class="b-sub">60 个模块 · registry.ts 按 runtime.type 生成</div></div>
+        <div class="box"><div class="b-name">scenes/&lt;id&gt;/</div><div class="b-sub">src/schemas/home.schema.json + registry.ts（mcp-server 重写）</div></div>
+        <div class="box"><div class="b-name">metadata.db + renderer-dist</div><div class="b-sub">SQLite（scenes/assets/refs）+ 渲染器 IIFE 产物</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 外部依赖与 B 计划 -->
+  <div class="side">
+    <div class="card hl-amber" style="border-color:rgba(251,191,36,.45)">
+      <h3>外部依赖（唯一）：智谱开放平台</h3>
+      <p>GLM-4.7-Flash 免费档 · <code>open.bigmodel.cn/api/paas/v4</code> · key 配 BFF <code>.env</code>（<code>ZHIPU_API_KEY</code>）· 已知 429 限流（晚高峰，错峰重试）。可替换：内网网关 / Ollama（Pi models.json）。</p>
+    </div>
+    <div class="card hl-red" style="border-color:rgba(248,113,113,.45)">
+      <h3>B 计划：DSH 整体切换（不进产品架构）</h3>
+      <p>触发条件：F1 spike推翻「SDK 工具可裁剪 / GLM 质量达标」任一前提。DSH Web UI + 内置 zai + dsh-mcp-client 已本机验证可跑，切换成本 ≈ 1~2 天集成，场景与 MCP 配置全部复用。</p>
+    </div>
+  </div>
+
+  <!-- 职责表 -->
+  <table>
+    <tr><th>层</th><th>职责</th><th>明确不做</th><th>对应任务</th></tr>
+    <tr>
+      <td>L1 ChatPanel（chat-demo fork）</td>
+      <td>呈现：对话 / 流式 / Markdown / tool 状态</td>
+      <td class="no">不碰模型、不碰工具</td>
+      <td class="no">048 F2</td>
+    </tr>
+    <tr>
+      <td>L2 BFF（内嵌 Pi SDK）</td>
+      <td>推理循环编排 + 模型/工具/引导词注入 + 会话管理</td>
+      <td class="no">不写业务事实、不解析物料</td>
+      <td class="no">048 F1/F4 · 049</td>
+    </tr>
+    <tr>
+      <td>L3 mcp-server</td>
+      <td>事实与校验（schema 单写者）+ SSE 广播</td>
+      <td class="no">不做推理</td>
+      <td class="no">零改动（023 已交付）</td>
+    </tr>
+  </table>
+
+  <div class="legend">
+    <span class="l-cyan">呈现层</span>
+    <span class="l-purple">编排层（新增）</span>
+    <span class="l-green">事实层（既有）</span>
+    <span class="l-amber">外部模型依赖</span>
+  </div>
+
+  <div class="foot">
+    <b>决策 2（2026-12-09）</b>：AI 底层 = Pi（SDK 形态嵌 BFF）；聊天 UI 骨架 = chat-demo fork（apps/chat-panel）；DSH = B 计划；
+    MCP 协议保留给外部 consumer，Panel↔BFF 内部通道走 Pi SDK 进程内对接。
+    可退路径：F1 spike推翻「SDK 工具可裁剪 / GLM 质量达标」任一前提 → 整体切 DSH。
+    本图为 <b>task-2026-12-09-048</b> 技术设计的基准视图；数据流编号 ①~⑤ 与任务卡功能列表对应。
+  </div>
+</div>
+</body>
+</html>

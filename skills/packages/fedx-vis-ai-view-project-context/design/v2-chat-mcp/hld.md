@@ -135,13 +135,20 @@ MCP tool 契约（入参/出参/用途）见 chat-mcp.md §4，传输层：
 | P1 | 版本管理：store 增 version 历史 + `list_versions` / `restore_version`（§3.2 链路自然扩展）+ 工程沉淀层评估 |
 | P2 | 数据源绑定：props 契约扩展（另出设计增量） |
 
-## 8. 待评审问题
+## 8. 待评审问题（已全部关闭）
 
-1. `ScreenSchema` 类型共享方式：screen-store 内副本 vs 抽共享 types 包（倾向前者，避免 P0 动 renderer 包结构）
-2. zod vs 手写校验（默认 zod）
-3. mcp-server 端口（默认 :8787）
+1. ~~`ScreenSchema` 类型共享方式~~ 已定：**screen-store 内副本**（`.scene-workspace/packages/shared/` 经 workspace:sync 同源），不动 renderer 包结构（lld §3.4）
+2. ~~zod vs 手写校验~~ 已定：zod（lld §4.1 schema 已落）
+3. ~~mcp-server 端口~~ 已定：`:8787`，`MCP_PORT` 可配
 4. ~~Hermes iframe 接入协议~~ 已定（020 实测，详见 chat-mcp.md §9）：iframe 嵌 `#/hermes/session/<id>`；会话管理走平台侧 REST（`POST/GET/DELETE /api/studio/sessions`，Bearer JWT）；**transport 定为 http+SSE**（实例已验证的形态，非 Streamable HTTP）
-5. builder 技术栈沿用 React + Vite + antd（与仓库现状一致），是否需要引入路由/状态库细节在任务卡定
+5. ~~builder 路由/状态库细节~~ 已定：路由用 React Router（`/scenes`、`/workspace/:sceneId`）；不引入状态库（组件内 state + EventSource 即可，lld §6.2）
+
+## 8.5 场景数据空间（.scene-workspace，2026-11-18 增补，详见 [lld.md](./lld.md) §3）
+
+- `.scene-workspace/` 为**独立 pnpm monorepo**（主仓 gitignore，整体拷走即交付物）：`scenes/<sceneId>/`（薄包：schema + registry + P1 预留 vite.config）、`packages/`（renderer / 物料池 / shared，主仓单向同步 `pnpm workspace:sync` + `check:workspace-mirror`）、`assets/`、`metadata.db`
+- **运行形态 B**：builder 单工程多路由常驻 1 个 dev server，经 Vite 动态 alias 引场景包 schema/registry；场景包「存在但不启动」，自身 dev/build 仅供 P1 导出
+- **SQLite 索引层**：scenes / scene_sessions / assets / asset_refs 四表；DB 可由文件重建（`workspace:reindex`），文件为权威
+- **写权**：mcp-server 单写（WAL），BFF better-sqlite3 只读连接；写操作经 `127.0.0.1` 内部 API 触发
 
 ## 9. Hermes（Ekko Studio）接入实测（020 调研，2026-11-17）
 
@@ -157,4 +164,5 @@ MCP tool 契约（入参/出参/用途）见 chat-mcp.md §4，传输层：
 - 2026-11-17 修订 1：MCP 能力独立为顶层 `packages-platform/`（4 子包）；前端宿主 show-case
 - 2026-11-17 修订 2：**部署形态重定位**——运行底座改为 skill 生成的宿主项目（对话页预埋 skeleton、platform 随 skill 分发、mcp-server 独立 Node 进程、本仓只做源码 + playground 镜像验证）；明确不引入 Snowpack
 - 2026-11-17 修订 3：**P0 载体定为 `platform-apps/builder` 全新独立应用**——产品定义驱动（chat-mcp.md 修订 3/4）；骨架/playground/show-case 全部不动；分发降级为远期预留；验证回路改为 builder 自身
-- 2026-11-17 修订 4（当前）：020 调研回写——transport 定为 http+SSE；新增 §9 Hermes 接入实测（iframe 会话路由 + REST 会话管理 + Bearer JWT）；场景模型「1 schema + N 会话」；关闭待评审问题 4
+- 2026-11-17 修订 4：020 调研回写——transport 定为 http+SSE；新增 §9 Hermes 接入实测（iframe 会话路由 + REST 会话管理 + Bearer JWT）；场景模型「1 schema + N 会话」；关闭待评审问题 4
+- 2026-11-18 修订 5（当前）：022 LLD 定稿回写——新增 §8.5 场景数据空间（.scene-workspace 独立 monorepo / 运行形态 B / SQLite 索引层 / mcp-server 单写）；关闭 §8 待评审问题 1/2/3/5；详细设计见 [lld.md](./lld.md)
