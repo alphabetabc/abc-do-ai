@@ -1,6 +1,13 @@
 # Changelog
 
-<!-- changelog-last-commit: f4d9e6dc5bc40a24ec0666bb90067c2a30a5a554 -->
+<!-- changelog-last-commit: 7d3787b369c00589280afb5cc021db79faf5e980 -->
+
+## 2026-12-10
+
+- 发布 skill
+    - 「oss-broadnet-cq-context」 v0.0.0；
+- 更新 skill
+    - 「oss-broadnet-cq-context」（配置、其他）；项目治理骨架：加载 env/AGENTS.md、design/ 意图层与 plans/ 计划层。触发：项目治理 / 加载...；
 
 ## 2026-12-09
 
