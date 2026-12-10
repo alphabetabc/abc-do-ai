@@ -1,5 +1,5 @@
 {
-  "contentHash": "1bc585152571973b8b34172935ea62daea913a06954c38bf405760a0e1c32d5a",
+  "contentHash": "c65a2975040133a4bd8bcbfd5e059ec26a44af5edc33eb2a794effc4929a8e4d",
   "files": [
     "./design/",
     "./env/",
@@ -12,5 +12,6 @@
   "targets": [
     "trae"
   ],
+  "updatedAt": "2026-12-10T08:56:06.062Z",
   "version": "0.0.0"
 }
